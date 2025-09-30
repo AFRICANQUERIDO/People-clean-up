@@ -4,13 +4,14 @@ import shutil
 from pathlib import Path
 
 # === Configuration ===
-INPUT_FILE = "Palm Beach People.xlsx"
-COLUMN_NAME = "Full Name"
+INPUT_FILE = "South_People.xlsx"
+
+COLUMN_NAME = "FullName"
 BACKUP_SUFFIX = "_backup"
 
 # Output files
-UNIQUE_FILE = "Palm_Beach_People_Unique.xlsx"
-DUPLICATE_FILE = "Palm_Beach_People_Duplicates.xlsx"
+UNIQUE_FILE = "South_People_Unique.xlsx"
+DUPLICATE_FILE = "South_People_Duplicates.xlsx"
 
 # Titles/Suffixes (using the expanded list for robust cleaning)
 TITLES = {"mr", "mrs", "ms", "miss", "dr", "doctor", "prof", "sir", "madam"}
@@ -21,26 +22,34 @@ TITLES_AND_SUFFIXES = TITLES.union({
 })
 
 # --- Name Cleaning Function (kept for cleaning before duplicate check) ---
-def clean_and_split_name(full_name):
-    """Remove titles, middle names, and suffixes, returning only first and last."""
-    if pd.isna(full_name):
-        return "", ""
+def clean_and_split_names(full_name):
+    """Split multiple people, remove titles/suffixes, return list of (First, Last) tuples."""
+    if pd.isna(full_name) or not str(full_name).strip():
+        return [("", "")]
 
-    name_str = re.sub(r"[.,]", " ", str(full_name).strip()) 
-    name_parts = re.split(r"\s+", name_str)
+    # Split into possible multiple persons
+    persons = re.split(r"[\\/,&;]+", str(full_name))
+    
+    results = []
+    for person in persons:
+        # Remove punctuation and strip spaces
+        person = re.sub(r"[.,]", " ", person).strip()
+        if not person:
+            continue
 
-    filtered_parts = [
-        p for p in name_parts 
-        if p.lower() not in TITLES_AND_SUFFIXES and p.strip() != ""
-    ]
+        # Filter out titles/suffixes
+        parts = [p for p in person.split() if p.lower() not in TITLES_AND_SUFFIXES]
+        
+        # Decide what to return
+        if len(parts) == 0:
+            results.append(("", ""))
+        elif len(parts) == 1:
+            results.append((parts[0], ""))
+        else:
+            results.append((parts[0], parts[-1]))
 
-    if len(filtered_parts) == 0:
-        return "", ""
-    elif len(filtered_parts) == 1:
-        return filtered_parts[0], ""
-    else:
-        # First and Last names are based on the cleaned parts
-        return filtered_parts[0], filtered_parts[-1]
+    return results
+
 
 # --- Backup Function (kept as a safeguard) ---
 def backup_file(file_path):
@@ -70,8 +79,8 @@ def main():
 
     # 2. Clean Names
     # Ensure all names are standardized BEFORE checking for duplicates
-    df["FirstName"], df["LastName"] = zip(*df[COLUMN_NAME].apply(clean_and_split_name))
-    
+    df["FirstName"], df["LastName"] = zip(*df[COLUMN_NAME].apply(lambda x: clean_and_split_names(x)[0]))
+
     # 3. Identify Duplicates
     # Use the cleaned names for the duplicate check
     # keep=False marks ALL duplicates (the first occurrence AND subsequent ones) as True
