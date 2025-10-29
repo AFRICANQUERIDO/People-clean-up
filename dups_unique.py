@@ -4,14 +4,14 @@ import shutil
 from pathlib import Path
 
 # === Configuration ===
-INPUT_FILE = "South_People.xlsx"
+INPUT_FILE = "Joe_People.xlsx"  
 
 COLUMN_NAME = "FullName"
 BACKUP_SUFFIX = "_backup"
 
 # Output files
-UNIQUE_FILE = "South_People_Unique.xlsx"
-DUPLICATE_FILE = "South_People_Duplicates.xlsx"
+UNIQUE_FILE = "Joe_unique_People.xlsx"
+DUPLICATE_FILE = "Joe_People_Dups.xlsx"
 
 # Titles/Suffixes (using the expanded list for robust cleaning)
 TITLES = {"mr", "mrs", "ms", "miss", "dr", "doctor", "prof", "sir", "madam"}

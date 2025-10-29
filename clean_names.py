@@ -4,7 +4,7 @@ import shutil
 from pathlib import Path
 
 # === Configuration ===
-INPUT_FILE = "Palm Beach People.xlsx"      # Excel file to clean
+INPUT_FILE = "Joe_People.xlsx"      # Excel file to clean
 COLUMN_NAME = "Full Name"                # Column in Excel that contains full names
 BACKUP_SUFFIX = "_backup"                # Suffix for backup file
 
